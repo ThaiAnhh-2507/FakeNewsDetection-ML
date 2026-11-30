@@ -24,43 +24,87 @@ st.set_page_config(
 st.markdown(
     """
 <style>
-:root { --ink:#eaf0ff; --muted:#9aa8c5; --line:rgba(148,163,184,.18); }
-.stApp { background: radial-gradient(circle at 15% 0%, #18264a 0, #0a1020 32%, #070b14 72%); }
-[data-testid="stHeader"] { background: transparent; }
-.block-container { max-width: 1240px; padding-top: 2rem; padding-bottom: 3rem; }
-[data-testid="stSidebar"] { background: rgba(8,13,26,.92); border-right:1px solid var(--line); }
-.hero { padding: 1.7rem 1.8rem; border:1px solid var(--line); border-radius:24px;
-        background:linear-gradient(135deg,rgba(59,130,246,.16),rgba(139,92,246,.08));
-        box-shadow:0 24px 70px rgba(0,0,0,.24); margin-bottom:1.2rem; }
-.eyebrow { color:#7dd3fc; font-size:.78rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
-.hero h1 { color:#f8fbff; font-size:2.25rem; margin:.32rem 0 .25rem; letter-spacing:-.04em; }
-.hero p { color:#aebbd3; max-width:720px; margin:0; }
-.glass { border:1px solid var(--line); border-radius:20px; padding:1.15rem;
-         background:rgba(14,22,40,.72); box-shadow:0 18px 50px rgba(0,0,0,.18); }
-.verdict { border-radius:18px; padding:1.2rem 1.25rem; min-height:142px; border:1px solid var(--line); }
-.verdict.real { background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(6,78,59,.18)); }
-.verdict.fake { background:linear-gradient(135deg,rgba(244,63,94,.18),rgba(127,29,29,.18)); }
-.verdict .label { font-size:.78rem; color:#b8c3d9; font-weight:700; letter-spacing:.12em; }
-.verdict .value { font-size:2rem; color:#fff; font-weight:850; margin:.15rem 0; }
-.verdict .sub { color:#b4c0d6; font-size:.9rem; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root { --bg:#161616; --side:#121212; --card:#1b1b1b; --hover:#242424; --line:#2a2a2a;
+        --ink:#ededed; --muted:#8b8b8b; --dim:#6b6b6b;
+        --ok:#4cc38a; --bad:#f2727f; --gold:#e5b341; }
+.stApp, .stApp input, .stApp textarea, .stApp button { font-family:'Inter','Segoe UI',system-ui,sans-serif; }
+.stApp { background:var(--bg); color:var(--ink); }
+[data-testid="stHeader"] { background:transparent; }
+.block-container { max-width:1240px; padding-top:2.2rem; padding-bottom:3rem; }
+[data-testid="stSidebar"] { background:var(--side); border-right:1px solid var(--line); }
+h1, h2, h3, h4, h5 { color:var(--ink) !important; font-weight:600 !important; letter-spacing:-.01em; }
+label, [data-testid="stWidgetLabel"] p { color:var(--muted) !important; font-size:.84rem !important; }
+[data-testid="stCaptionContainer"], .stCaption { color:var(--muted) !important; }
+hr { border-color:var(--line) !important; }
+
+.hero { padding:.2rem 0 1.4rem; margin-bottom:.4rem; }
+.hero h1 { color:var(--ink); font-size:2.4rem; font-weight:600; margin:0 0 .4rem; letter-spacing:-.03em; }
+.hero h1 span { color:var(--dim); }
+.hero p { color:var(--muted); max-width:640px; margin:0; font-size:.98rem; }
+
+.glass { border:1px solid var(--line); border-radius:12px; padding:1.15rem; background:var(--card); }
+.verdict { border-radius:12px; padding:1.2rem 1.25rem; min-height:142px; border:1px solid var(--line); background:var(--card); }
+.verdict.real { --accent:var(--ok); }
+.verdict.fake { --accent:var(--bad); }
+.verdict .label { font-size:.84rem; color:var(--muted); font-weight:500; }
+.verdict .value { font-size:2.1rem; color:var(--ink); font-weight:600; margin:.3rem 0 .15rem; letter-spacing:-.02em; }
+.verdict .value:before { content:""; display:inline-block; width:.55rem; height:.55rem; border-radius:50%;
+                         background:var(--accent); margin-right:.7rem; vertical-align:.18em; }
+.verdict .sub { color:var(--muted); font-size:.9rem; }
+
 .ring { width:142px; height:142px; border-radius:50%; display:grid; place-items:center; margin:auto;
-        background:conic-gradient(var(--ring) calc(var(--score)*1%), rgba(148,163,184,.16) 0); position:relative; }
-.ring:before { content:""; position:absolute; inset:12px; border-radius:50%; background:#0c1425; }
-.ring-inner { position:relative; text-align:center; color:white; line-height:1; }
-.ring-score { font-size:1.65rem; font-weight:850; }
-.ring-caption { font-size:.72rem; color:#9caccc; margin-top:.38rem; }
-.model-card { border:1px solid var(--line); border-radius:16px; padding:1rem; background:rgba(15,23,42,.72); }
-.model-name { color:#f5f8ff; font-weight:750; }
-.model-meta { color:#94a3bd; font-size:.82rem; margin-top:.18rem; }
-.pill { display:inline-block; padding:.22rem .58rem; border-radius:999px; font-size:.72rem; font-weight:800; }
-.pill-real { color:#6ee7b7; background:rgba(16,185,129,.14); }
-.pill-fake { color:#fda4af; background:rgba(244,63,94,.14); }
-.best { color:#fde68a; background:rgba(245,158,11,.13); border:1px solid rgba(245,158,11,.25); }
-[data-testid="stMetric"] { padding:.8rem 1rem; border:1px solid var(--line); border-radius:15px; background:rgba(15,23,42,.58); }
-.stButton > button { border-radius:12px; min-height:46px; font-weight:750; }
-.stTextInput input, .stTextArea textarea { border-radius:13px !important; }
-[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-.small-note { color:#8492ad; font-size:.8rem; text-align:center; margin-top:1rem; }
+        background:conic-gradient(var(--ring) calc(var(--score)*1%), rgba(255,255,255,.08) 0); position:relative; }
+.ring:before { content:""; position:absolute; inset:10px; border-radius:50%; background:var(--bg); }
+.ring-inner { position:relative; text-align:center; color:var(--ink); line-height:1; }
+.ring-score { font-size:1.65rem; font-weight:600; }
+.ring-caption { font-size:.76rem; color:var(--muted); margin-top:.4rem; }
+
+.model-card { border:1px solid var(--line); border-radius:12px; padding:1rem; background:var(--card);
+              min-height:158px; margin-bottom:1rem; }
+.model-name { color:var(--ink); font-weight:600; font-size:.95rem; }
+.model-meta { color:var(--muted); font-size:.82rem; margin-top:.2rem; }
+.pill { display:inline-block; padding:.2rem .55rem; border-radius:999px; font-size:.74rem; font-weight:600; }
+.pill-real { color:var(--ok); background:rgba(76,195,138,.12); }
+.pill-fake { color:var(--bad); background:rgba(242,114,127,.12); }
+.best { color:var(--ink); background:var(--hover); border:1px solid var(--line); }
+.best:first-letter { color:var(--gold); }
+
+.legend { color:var(--muted); font-size:.9rem; line-height:2; }
+.legend .dot { display:inline-block; width:.5rem; height:.5rem; border-radius:50%; margin-right:.65rem; vertical-align:.08em; }
+.legend .real { background:var(--ok); }
+.legend .fake { background:var(--bad); }
+
+[data-testid="stMetric"] { padding:.8rem 1rem; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+[data-testid="stMetricLabel"] p { color:var(--muted) !important; }
+[data-testid="stMetricValue"] { color:var(--ink); font-weight:600; }
+
+.stButton > button, [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"] {
+  border-radius:10px; min-height:46px; font-weight:600; }
+.stButton > button[kind="primary"], [data-testid="stBaseButton-primary"] {
+  background:var(--ink); color:#161616; border:1px solid var(--ink); }
+.stButton > button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover {
+  background:#fff; border-color:#fff; color:#161616; }
+.stButton > button[kind="primary"]:disabled, [data-testid="stBaseButton-primary"]:disabled {
+  background:var(--hover); color:var(--dim); border-color:var(--line); }
+
+.stTextInput input, .stTextArea textarea { border-radius:10px !important; background:var(--card) !important;
+  color:var(--ink) !important; border:1px solid var(--line) !important; }
+.stTextInput input::placeholder, .stTextArea textarea::placeholder { color:var(--dim) !important; }
+.stTextInput input:focus, .stTextArea textarea:focus { border-color:#4a4a4a !important; box-shadow:none !important; }
+[data-testid="stTextInput"] [data-baseweb="input"], [data-testid="stTextArea"] [data-baseweb="textarea"] {
+  background:var(--card) !important; border-radius:10px !important; border-color:var(--line) !important; }
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { background:var(--card); border:1px solid var(--line);
+  border-radius:10px; color:var(--ink); }
+
+[data-baseweb="tab-list"] { border-bottom:1px solid var(--line); gap:.4rem; }
+[data-baseweb="tab"][aria-selected="true"], button[role="tab"][aria-selected="true"] { color:var(--ink) !important; }
+[data-baseweb="tab-highlight"] { background:var(--ink) !important; }
+[data-baseweb="tab-border"] { background:transparent !important; }
+
+[data-testid="stAlert"] { background:var(--card); border:1px solid var(--line); border-radius:12px; color:#d4d4d4; }
+[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.small-note { color:var(--dim); font-size:.8rem; text-align:center; margin-top:1rem; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -94,11 +138,11 @@ def best_available_model(available: list[str], metrics: dict) -> str | None:
 
 
 def ring(score: float, label: str) -> str:
-    color = "#34d399" if label == "REAL" else "#fb7185"
+    color = "#4cc38a" if label == "REAL" else "#f2727f"
     return f"""
     <div class="ring" style="--score:{score * 100:.1f};--ring:{color}">
       <div class="ring-inner"><div class="ring-score">{score:.0%}</div>
-      <div class="ring-caption">ĐỘ TIN CẬY</div></div>
+      <div class="ring-caption">Độ tin cậy</div></div>
     </div>"""
 
 
@@ -126,8 +170,7 @@ best_key = best_available_model(available, metrics)
 st.markdown(
     """
 <div class="hero">
-  <div class="eyebrow">Machine Learning • News Intelligence</div>
-  <h1>TruthLens AI</h1>
+  <h1>TruthLens <span>AI</span></h1>
   <p>Phân tích tín hiệu ngôn ngữ trong bài báo tiếng Anh và đối chiếu kết quả giữa các mô hình học máy.</p>
 </div>
 """,
@@ -161,8 +204,13 @@ with st.sidebar:
 
     st.divider()
     st.markdown("**Quy ước**")
-    st.markdown("REAL  ·  có xu hướng là tin thật")
-    st.markdown("FAKE  ·  có xu hướng là tin giả")
+    st.markdown(
+        '<div class="legend">'
+        '<div><span class="dot real"></span>REAL  ·  có xu hướng là tin thật</div>'
+        '<div><span class="dot fake"></span>FAKE  ·  có xu hướng là tin giả</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
 predict_tab, benchmark_tab = st.tabs(["Phân tích", "Hiệu năng mô hình"])
 
@@ -180,9 +228,9 @@ with predict_tab:
             st.markdown(
                 """
                 <div class="glass" style="min-height:355px;display:grid;place-items:center;text-align:center">
-                  <div><div style="font-size:3rem;color:#60a5fa">◉</div>
-                  <div style="color:#f3f7ff;font-size:1.15rem;font-weight:750;margin-top:.5rem">Sẵn sàng phân tích</div>
-                  <div style="color:#8fa0bd;margin-top:.35rem">Kết quả, độ tin cậy và so sánh model<br>sẽ xuất hiện tại đây.</div></div>
+                  <div><div style="font-size:3rem;color:#4a4a4a">◉</div>
+                  <div style="color:#ededed;font-size:1.1rem;font-weight:600;margin-top:.5rem">Sẵn sàng phân tích</div>
+                  <div style="color:#8b8b8b;margin-top:.35rem">Kết quả, độ tin cậy và so sánh model<br>sẽ xuất hiện tại đây.</div></div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -214,7 +262,7 @@ with predict_tab:
                     st.markdown(
                         f"""
                         <div class="verdict {verdict_class}">
-                          <div class="label">KẾT LUẬN TỪ MÔ HÌNH CHÍNH</div>
+                          <div class="label">Kết luận từ mô hình chính</div>
                           <div class="value">{result['label']}</div>
                           <div class="sub">{safe_name}</div>
                         </div>
@@ -243,25 +291,26 @@ with predict_tab:
                 c2.metric("Dự đoán REAL", labels.count("REAL"))
                 c3.metric("Dự đoán FAKE", labels.count("FAKE"))
 
-                cols = st.columns(min(len(results), 4))
-                for index, (key, item) in enumerate(results.items()):
-                    col = cols[index % len(cols)]
-                    score = test_f1(key, metrics)
-                    badge = '<span class="pill best">★ Test tốt nhất</span>' if key == best_key and score is not None else ""
-                    pill_class = "pill-real" if item["label"] == "REAL" else "pill-fake"
-                    f1_text = f"F1 test {score:.1%}" if score is not None else "Chưa có metric test"
-                    with col:
-                        st.markdown(
-                            f"""
-                            <div class="model-card">
-                              <div class="model-name">{html.escape(item['name'])}</div>
-                              <div style="margin:.6rem 0"><span class="pill {pill_class}">{item['label']}</span> {badge}</div>
-                              <div style="color:#e7edfb;font-size:1.35rem;font-weight:800">{item['confidence']:.0%}</div>
-                              <div class="model-meta">Độ tin cậy dự đoán · {f1_text}</div>
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
-                        )
+                items = list(results.items())
+                for row_start in range(0, len(items), 4):
+                    cols = st.columns(4)
+                    for col, (key, item) in zip(cols, items[row_start:row_start + 4]):
+                        score = test_f1(key, metrics)
+                        badge = '<span class="pill best">★ Test tốt nhất</span>' if key == best_key and score is not None else ""
+                        pill_class = "pill-real" if item["label"] == "REAL" else "pill-fake"
+                        f1_text = f"F1 test {score:.1%}" if score is not None else "Chưa có metric test"
+                        with col:
+                            st.markdown(
+                                f"""
+                                <div class="model-card">
+                                  <div class="model-name">{html.escape(item['name'])}</div>
+                                  <div style="margin:.6rem 0"><span class="pill {pill_class}">{item['label']}</span> {badge}</div>
+                                  <div style="color:#ededed;font-size:1.35rem;font-weight:600">{item['confidence']:.0%}</div>
+                                  <div class="model-meta">Độ tin cậy dự đoán · {f1_text}</div>
+                                </div>
+                                """,
+                                unsafe_allow_html=True,
+                            )
 
                 table_rows = []
                 for key, item in results.items():
