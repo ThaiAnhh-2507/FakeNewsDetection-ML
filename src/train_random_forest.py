@@ -1,9 +1,9 @@
 """
 Huấn luyện Random Forest cho bài toán Fake News Detection.
 
-Dùng cùng cơ chế đọc dữ liệu với train_baseline.py thông qua common.load_split.
-Các tập bắt buộc: train, val, test.
-Tập external là tùy chọn: nếu tồn tại sẽ được đánh giá, nếu không có thì bỏ qua.
+Dữ liệu train/val/test đều được common.load_split() tạo từ
+WELFake_Dataset.csv trong data/external. Không đọc data/processed và
+không nạp thêm split "external" riêng.
 
 Chạy:
     python src/train_random_forest.py
@@ -30,30 +30,6 @@ from common import (
 OUT_DIR = MODELS_DIR / "random_forest"
 
 
-def load_optional_external():
-    """Đọc tập external nếu common.load_split('external') tìm thấy dữ liệu."""
-    try:
-        external = load_split("external")
-    except (FileNotFoundError, OSError):
-        print("External: không tìm thấy, bỏ qua đánh giá external.")
-        return None
-
-    if external is None or len(external) == 0:
-        print("External: tập dữ liệu rỗng, bỏ qua.")
-        return None
-
-    required_columns = {"text", "label"}
-    missing = required_columns.difference(external.columns)
-    if missing:
-        print(
-            "External: thiếu cột " + ", ".join(sorted(missing)) + ", bỏ qua."
-        )
-        return None
-
-    print(f"External {len(external):,}")
-    return external
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-features", type=int, default=50000)
@@ -63,26 +39,25 @@ def main() -> None:
     ap.add_argument("--n-jobs", type=int, default=-1)
     args = ap.parse_args()
 
-    # Đọc giống train_baseline.py: common.load_split chịu trách nhiệm chọn đúng file.
-    train, val, test = (load_split(name) for name in ("train", "val", "test"))
-    external = load_optional_external()
-
+    # common.load_split tao va doc cac split tu WELFake external.
+    train, val, test = (
+        load_split(name) for name in ("train", "val", "test")
+    )
     print(f"Train {len(train):,} | Val {len(val):,} | Test {len(test):,}")
 
-    # Chỉ fit TF-IDF trên train để tránh rò rỉ dữ liệu.
+    # Chi fit TF-IDF tren train de tranh ro ri du lieu.
     vec = TfidfVectorizer(
         max_features=args.max_features,
         ngram_range=(1, 2),
         min_df=2,
         sublinear_tf=True,
     )
-    print("\nĐang vector hóa văn bản bằng TF-IDF...")
+    print("\nDang vector hoa van ban bang TF-IDF...")
     x_train = vec.fit_transform(train["text"])
     x_val = vec.transform(val["text"])
     x_test = vec.transform(test["text"])
-    x_external = vec.transform(external["text"]) if external is not None else None
 
-    print(f"Số features: {len(vec.get_feature_names_out()):,}")
+    print(f"So features: {len(vec.get_feature_names_out()):,}")
     print(f"Train matrix: {x_train.shape}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -97,7 +72,7 @@ def main() -> None:
         n_jobs=args.n_jobs,
     )
 
-    print("\nĐang huấn luyện Random Forest...")
+    print("\nDang huan luyen Random Forest...")
     start = time.time()
     clf.fit(x_train, train["label"])
     train_seconds = round(time.time() - start, 2)
@@ -107,6 +82,7 @@ def main() -> None:
 
     results = {
         "model": "Random Forest",
+        "dataset": "WELFake external",
         "parameters": {
             "n_estimators": args.n_estimators,
             "max_features": "sqrt",
@@ -124,28 +100,16 @@ def main() -> None:
         "confusion_test": confusion(test["label"], test_pred),
     }
 
-    if external is not None and x_external is not None:
-        external_pred = clf.predict(x_external)
-        results["external"] = compute_metrics(external["label"], external_pred)
-        results["confusion_external"] = confusion(
-            external["label"], external_pred
-        )
-
     print("\n=== RANDOM FOREST RESULTS ===")
-    print(f"Thời gian train: {train_seconds}s")
+    print(f"Thoi gian train: {train_seconds}s")
     print_metrics("val", results["val"])
     print_metrics("test", results["test"])
     print("\nConfusion Matrix (Test):")
     print(results["confusion_test"])
 
-    if "external" in results:
-        print_metrics("external", results["external"])
-        print("\nConfusion Matrix (External):")
-        print(results["confusion_external"])
-
     joblib.dump(clf, OUT_DIR / "random_forest.joblib")
     save_metrics("random_forest", results)
-    print(f"\nĐã lưu model vào {OUT_DIR}")
+    print(f"\nDa luu model vao {OUT_DIR}")
 
 
 if __name__ == "__main__":
