@@ -161,10 +161,10 @@ with st.sidebar:
 
     st.divider()
     st.markdown("**Quy ước**")
-    st.markdown("🟢 REAL  ·  có xu hướng là tin thật")
-    st.markdown("🔴 FAKE  ·  có xu hướng là tin giả")
+    st.markdown("REAL  ·  có xu hướng là tin thật")
+    st.markdown("FAKE  ·  có xu hướng là tin giả")
 
-predict_tab, benchmark_tab = st.tabs(["✦ Phân tích", "◫ Hiệu năng mô hình"])
+predict_tab, benchmark_tab = st.tabs(["Phân tích", "Hiệu năng mô hình"])
 
 with predict_tab:
     left, right = st.columns([1.08, .92], gap="large")
