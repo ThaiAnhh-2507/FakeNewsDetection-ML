@@ -5,12 +5,15 @@ Dự án môn Machine Learning dùng để phân loại bài báo tiếng Anh th
 - `REAL` (`0`): có xu hướng là tin thật
 - `FAKE` (`1`): có xu hướng là tin giả
 
-Hệ thống gồm 4 mô hình:
+Hệ thống gồm 7 mô hình:
 
 1. TF-IDF + Logistic Regression
 2. TF-IDF + Linear SVC
 3. BiLSTM
 4. DistilBERT
+5. Decision Tree
+6. Multinomial Naive Bayes
+7. Random Forest
 
 Giao diện được xây dựng bằng Streamlit và có chức năng so sánh dự đoán giữa các mô hình.
 
@@ -186,7 +189,7 @@ data/processed/split_stats.json
 
 ## 6. Huấn luyện mô hình
 
-Không bắt buộc train cả 4 model. Chỉ cần baseline là giao diện đã có thể chạy.
+Không bắt buộc train tất cả các model. Chỉ cần baseline là giao diện đã có thể chạy.
 
 ### 6.1. Logistic Regression và Linear SVC
 
@@ -251,7 +254,45 @@ models/bert/
 
 Lần chạy đầu tiên cần kết nối Internet để tải `distilbert-base-uncased` từ Hugging Face.
 
-### 6.4. Kết quả đánh giá nội bộ
+### 6.4. Decision Tree
+
+```powershell
+python src/train_decision_tree.py
+```
+
+Kết quả được lưu tại:
+
+```text
+models/decision_tree/
+```
+
+### 6.5. Multinomial Naive Bayes
+
+```powershell
+python src/train_naive_bayes.py
+```
+
+Kết quả được lưu tại:
+
+```text
+models/naive_bayes/
+```
+
+### 6.6. Random Forest
+
+```powershell
+python src/train_random_forest.py
+```
+
+Kết quả được lưu tại:
+
+```text
+models/random_forest/
+```
+
+Các model ở mục 6.4 đến 6.6 dùng dữ liệu đã chuẩn bị ở mục 5, nên cần chạy `python src/prepare_data.py` trước.
+
+### 6.7. Kết quả đánh giá nội bộ
 
 Sau khi train, các chỉ số được cập nhật tại:
 
@@ -313,6 +354,9 @@ Ví dụ:
 - Có `models/baseline/` → hiện Logistic Regression và Linear SVC
 - Có `models/lstm/` → hiện thêm BiLSTM
 - Có `models/bert/` → hiện thêm DistilBERT
+- Có `models/decision_tree/` → hiện thêm Decision Tree
+- Có `models/naive_bayes/` → hiện thêm Multinomial Naive Bayes
+- Có `models/random_forest/` → hiện thêm Random Forest
 
 Để dừng ứng dụng, quay lại Terminal và nhấn `Ctrl + C`.
 
@@ -332,7 +376,10 @@ FakeNewsDetection-ML/
 ├── models/
 │   ├── baseline/
 │   ├── lstm/
-│   └── bert/
+│   ├── bert/
+│   ├── decision_tree/
+│   ├── naive_bayes/
+│   └── random_forest/
 ├── src/
 └── app.py
 ```
@@ -359,6 +406,9 @@ FakeNewsDetection-ML/
 │   ├── baseline/            # TF-IDF, Logistic Regression, Linear SVC
 │   ├── lstm/                # BiLSTM và vocabulary
 │   ├── bert/                # DistilBERT
+│   ├── decision_tree/       # Decision Tree
+│   ├── naive_bayes/         # Multinomial Naive Bayes
+│   ├── random_forest/       # Random Forest
 │   └── metrics.json
 ├── src/
 │   ├── common.py
@@ -369,7 +419,10 @@ FakeNewsDetection-ML/
 │   ├── text_utils.py
 │   ├── train_baseline.py
 │   ├── train_bert.py
-│   └── train_lstm.py
+│   ├── train_decision_tree.py
+│   ├── train_lstm.py
+│   ├── train_naive_bayes.py
+│   └── train_random_forest.py
 ├── app.py
 ├── requirements.txt
 └── README.md
@@ -476,6 +529,9 @@ data/processed/test.csv
 models/baseline/
 models/lstm/
 models/bert/
+models/decision_tree/
+models/naive_bayes/
+models/random_forest/
 src/__pycache__/
 ```
 
