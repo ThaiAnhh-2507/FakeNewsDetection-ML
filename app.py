@@ -328,8 +328,8 @@ with predict_tab:
                     hide_index=True,
                     use_container_width=True,
                     column_config={
-                        "P(FAKE)": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=1),
-                        "Độ tin cậy": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=1),
+                        "P(FAKE)": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1),
+                        "Độ tin cậy": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1),
                         "F1 test": st.column_config.NumberColumn(format="%.3f"),
                         "Thời gian (ms)": st.column_config.NumberColumn(format="%.1f"),
                     },
@@ -358,10 +358,10 @@ with benchmark_tab:
             hide_index=True,
             use_container_width=True,
             column_config={
-                "Accuracy": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=1),
+                "Accuracy": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1),
                 "Precision": st.column_config.NumberColumn(format="%.3f"),
                 "Recall": st.column_config.NumberColumn(format="%.3f"),
-                "F1": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=1),
+                "F1": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1),
                 "Train (giây)": st.column_config.NumberColumn(format="%.1f"),
             },
         )
